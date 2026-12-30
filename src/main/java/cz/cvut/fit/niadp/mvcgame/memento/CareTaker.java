@@ -1,0 +1,36 @@
+package cz.cvut.fit.niadp.mvcgame.memento;
+
+import cz.cvut.fit.niadp.mvcgame.proxy.IGameModel;
+
+import java.util.Stack;
+
+public class CareTaker {
+    private IGameModel model;
+    private final Stack<Object> mementos = new Stack<Object>();
+
+    private CareTaker(){}
+
+    private static class SingletonHolder {
+        private static final CareTaker INSTANCE = new CareTaker();
+    }
+
+    public static CareTaker getInstance(){
+        return SingletonHolder.INSTANCE;
+    }
+
+    public void setModel(IGameModel model){
+        this.model = model;
+    }
+
+    public void createMemento(){
+        if(model != null)
+            mementos.add(model.createSnapshot());
+    }
+
+    public void restoreMemento(){
+        if (model != null && !mementos.isEmpty()) {
+            // peek, not pop: the snapshot stays, so X can be pressed again to return to it
+            model.restoreSnapshot(mementos.peek());
+        }
+    }
+}
